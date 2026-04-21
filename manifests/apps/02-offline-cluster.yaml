@@ -1,0 +1,25 @@
+# Scenario 2: App targets a cluster that is registered in Argo CD but whose
+# apiserver endpoint is unreachable. The cluster secret is applied alongside
+# this manifest (see manifests/clusters/offline-cluster-secret.yaml).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: repro-02-offline-cluster
+  namespace: argocd
+  labels:
+    argo-repro/scenario: "02"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps
+    targetRevision: HEAD
+    path: guestbook
+  destination:
+    # Matches name on the offline cluster secret.
+    name: offline-cluster
+    namespace: default
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

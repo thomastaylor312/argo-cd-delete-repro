@@ -1,0 +1,25 @@
+# Scenario 1: App references an AppProject that does not exist.
+# The application-controller will set an ErrorOccurred condition
+# ("Application referencing project does-not-exist which does not exist").
+# Hypothesis: the API may reject delete when it tries to look up the project.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: repro-01-missing-project
+  namespace: argocd
+  labels:
+    argo-repro/scenario: "01"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: does-not-exist
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps
+    targetRevision: HEAD
+    path: guestbook
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

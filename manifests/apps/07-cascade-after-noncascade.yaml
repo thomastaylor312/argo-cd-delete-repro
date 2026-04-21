@@ -1,0 +1,32 @@
+# Scenario 7: Isolate Bug C — cascade-delete on an already-deleting app.
+#
+# Shape mirrors scenario 6: post-delete finalizers so a non-cascade delete
+# strips only the resources-finalizer, leaving the app in a "being deleted"
+# state with the post-delete finalizers still present. A follow-up cascade
+# delete then trips the server bug: it tries to re-add resources-finalizer
+# via a Patch, which Kubernetes rejects with "no new finalizers can be
+# added if the object is being deleted".
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: repro-07-cascade-after-noncascade
+  namespace: argocd
+  labels:
+    argo-repro/scenario: "07"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    - post-delete-finalizer.argocd.argoproj.io/cleanup
+    - post-delete-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps
+    targetRevision: HEAD
+    path: guestbook
+  destination:
+    # Scenario-7-specific offline cluster so the controller's cluster-cache
+    # state is fresh (and Bug C can be reliably triggered) regardless of
+    # whether scenario 6 ran just before and warmed up the shared
+    # offline-cluster secret.
+    name: offline-cluster-07
+    namespace: default

@@ -1,0 +1,24 @@
+# Default AppProject. In Argo CD 2.x the install bundle used to ship this
+# automatically; as of v3.3.x it is not included in manifests/install.yaml,
+# so we apply it as part of setup. Scenarios 02-04, 06, 07 reference
+# project: default; scenarios 01 and 05 deliberately reference a missing
+# project and must NOT find a matching AppProject here.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+  namespace: argocd
+spec:
+  description: Default project for the repro harness
+  sourceRepos:
+    - '*'
+  destinations:
+    - namespace: '*'
+      server: '*'
+      name: '*'
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'

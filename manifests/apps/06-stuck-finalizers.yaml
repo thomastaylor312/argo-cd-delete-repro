@@ -1,0 +1,28 @@
+# Scenario 6: the "stuck finalizer" case. Application has the post-delete
+# finalizers that Argo CD adds when PostDelete hooks are present, AND it
+# targets an unreachable cluster so the controller cannot actually run those
+# hooks to clear the finalizer.
+#
+# Non-cascaded delete is *supposed* to bypass hooks, but these finalizers
+# may still block it.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: repro-06-stuck-finalizers
+  namespace: argocd
+  labels:
+    argo-repro/scenario: "06"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+    - post-delete-finalizer.argocd.argoproj.io/cleanup
+    - post-delete-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps
+    targetRevision: HEAD
+    path: guestbook
+  destination:
+    # Targets the offline cluster so PostDelete cleanup hooks cannot run.
+    name: offline-cluster
+    namespace: default

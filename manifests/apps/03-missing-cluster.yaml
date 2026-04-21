@@ -1,0 +1,25 @@
+# Scenario 3: App references a cluster by name that is NOT registered in
+# Argo CD. This differs from scenario 2 because there is no cluster secret at
+# all — the controller can't find the destination during reconciliation.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: repro-03-missing-cluster
+  namespace: argocd
+  labels:
+    argo-repro/scenario: "03"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps
+    targetRevision: HEAD
+    path: guestbook
+  destination:
+    # No cluster secret with this name exists.
+    name: never-registered-cluster
+    namespace: default
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

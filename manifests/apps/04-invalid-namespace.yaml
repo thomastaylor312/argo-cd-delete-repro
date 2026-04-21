@@ -1,0 +1,23 @@
+# Scenario 4: Destination namespace doesn't exist and CreateNamespace is off,
+# so sync fails. We also use a name the cluster role cannot write to, to keep
+# the sync blocked even if someone enables CreateNamespace later.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: repro-04-invalid-namespace
+  namespace: argocd
+  labels:
+    argo-repro/scenario: "04"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps
+    targetRevision: HEAD
+    path: guestbook
+  destination:
+    server: https://kubernetes.default.svc
+    # Namespace intentionally contains invalid characters so k8s rejects any
+    # attempt to create it. Reconciliation will fail permanently.
+    namespace: this_is_not_a_valid_namespace
